@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>ADVOCATE FAISAL DIARY</title>
+<style>
+:root{--navy:#10243a;--navy2:#183653;--gold:#c9a45c;--bg:#f3f5f8;--ink:#182536;--muted:#667487;--line:#e4e9ef;--blue:#e6f2ff;--red:#fff0ef;--green:#e9f7ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;padding:18px max(16px,calc((100% - 1100px)/2));border-bottom:3px solid var(--gold)}
+.brand{font-weight:800;letter-spacing:.5px;font-size:20px}.sub{color:#d6dfeb;font-size:12px;margin-top:3px}
+main{max-width:1100px;margin:auto;padding:18px 14px 90px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:22px;margin:8px 0 14px}.muted{color:var(--muted);font-size:13px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 0}
+button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--navy);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#e8edf3;color:var(--navy)}button.gold{background:var(--gold);color:#17283b}button.danger{background:#b93a36}
+nav button{white-space:nowrap;background:white;color:var(--navy);border:1px solid var(--line)}nav button.active{background:var(--navy);color:white}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0 18px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 2px 8px #152b4208}
+.metric{font-size:25px;font-weight:800;color:var(--navy)}.label{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d7dee7;border-radius:9px;background:white;font:inherit;margin:5px 0 11px;color:var(--ink)}
+label{font-size:13px;font-weight:650;color:#34465a}textarea{min-height:75px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.case{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0;background:white}
+.case.pending{border-left:5px solid #2484d6;background:var(--blue)}.case.overdue{border-left:5px solid #c64a43;background:var(--red)}
+.case h3{margin:0 0 6px;font-size:16px}.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf1f5;font-size:11px;margin:3px 4px 3px 0}.tag.blue{background:#cfe7ff;color:#075b9c}.tag.red{background:#ffd9d6;color:#9a2924}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.hidden{display:none!important}.section-title{font-size:16px;font-weight:800;margin:4px 0 10px}.empty{padding:22px;text-align:center;color:var(--muted)}
+.small{font-size:12px}.right{margin-left:auto}footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+.notice{background:#fff8e8;border:1px solid #ead7a8;border-radius:10px;padding:11px;margin:10px 0;font-size:12px;color:#654f20}
+.login-wrap{max-width:430px;margin:35px auto}.login-wrap .panel{padding:20px}.status{padding:9px 12px;background:#eef5fb;border-radius:9px;margin:10px 0;font-size:12px}
+@media(max-width:520px){.row{grid-template-columns:1fr}.top h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="brand">⚖ ADVOCATE FAISAL DIARY</div><div class="sub">Personal Case & Legal Reference Manager · Firebase Cloud Edition</div></header>
+<main>
+<section id="loginView" class="login-wrap">
+ <div class="panel">
+  <div class="section-title">🔐 Login</div>
+  <p class="muted">আপনার নিবন্ধিত মোবাইল নম্বর ও Password দিয়ে প্রবেশ করুন।</p>
+  <label>মোবাইল নম্বর</label><input id="loginPhone" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" autocomplete="username">
+  <label>Password</label><input id="loginPassword" type="password" placeholder="আপনার Password" autocomplete="current-password">
+  <button id="loginBtn" onclick="login()" style="width:100%">Login</button>
+  <div id="loginMsg" class="status">প্রথম Admin অ্যাকাউন্টটি Firebase Authentication-এ আগে তৈরি থাকতে হবে।</div>
+ </div>
+</section>
+<div id="appView" class="hidden">
+<div class="top"><div><h1 id="pageTitle">ড্যাশবোর্ড</h1><div class="muted" id="today"></div><div class="muted" id="userLine"></div></div><div class="actions"><button id="quickAdd" class="gold" onclick="show('add')">＋ নতুন মামলা</button><button class="secondary" onclick="logout()">Logout</button></div></div>
+<nav id="nav">
+<button class="active" data-page="home" onclick="show('home')">Dashboard</button>
+<button data-page="cases" onclick="show('cases')">আমার/সব মামলা</button>
+<button data-page="special" onclick="show('special')">⭐ Special</button>
+<button data-page="due" onclick="show('due')">Due Cases</button>
+<button data-page="disposed" onclick="show('disposed')">নিষ্পত্তিকৃত</button>
+<button data-page="add" id="navAdd" onclick="show('add')">＋ Add Case</button>
+<button data-page="approvals" id="navApprovals" onclick="show('approvals')">অনুমোদন</button>
+<button data-page="users" id="navUsers" onclick="show('users')">মহুরি ব্যবস্থাপনা</button>
+<button data-page="refs" id="navRefs" onclick="show('refs')">আইনি রেফারেন্স</button>
+<button data-page="settings" onclick="show('settings')">PIN ও Backup</button>
+</nav>
+<section id="home">
+ <div class="cards" id="metrics"></div>
+ <div class="grid"><div class="panel"><div class="section-title">🔴 তারিখ অতিক্রান্ত</div><div id="homeDue"></div></div><div class="panel"><div class="section-title">🔵 অনুমোদনের অপেক্ষায়</div><div id="homePending"></div></div></div>
+</section>
+<section id="cases" class="hidden"><div class="top"><div class="section-title" id="casesHeading">সকল মামলা</div><div class="actions" id="caseExports"><button onclick="downloadCasesPDF()">📄 PDF</button><button class="secondary" onclick="downloadCasesCSV()">⬇ CSV</button></div></div><input id="search" placeholder="মামলা নং / বাদী / বিবাদী / আদালত / মহুরি" oninput="renderCases()"><div id="caseList"></div></section>
+<section id="special" class="hidden"><div class="section-title">⭐ বিশেষ গুরুত্বপূর্ণ মামলা</div><div id="specialList"></div></section>
+<section id="due" class="hidden"><div class="section-title">Due Date Dashboard</div><div id="dueList"></div></section>
+<section id="disposed" class="hidden"><div class="section-title">নিষ্পত্তিকৃত মামলার তালিকা</div><div id="disposedList"></div></section>
+<section id="add" class="hidden"><div class="panel"><div class="section-title" id="formTitle">নতুন মামলা যুক্ত করুন</div>
+<form id="caseForm" onsubmit="saveCase(event)">
+<input type="hidden" id="editId">
+<div class="row"><div><label>মামলার নম্বর *</label><input id="number" required></div><div><label>মামলার ধরন</label><select id="kind"><option>দেওয়ানি</option><option>ফৌজদারি</option><option>পারিবারিক</option><option>অন্যান্য</option></select></div></div>
+<div class="row"><div><label>বাদীর নাম *</label><input id="plaintiff" required></div><div><label>বিবাদীর নাম *</label><input id="defendant" required></div></div>
+<div class="row"><div><label>আদালতের নাম</label><input id="court"></div><div><label>মহুরি</label><select id="mohoriSelect"><option value="">মহুরি নির্বাচন করুন</option></select></div></div>
+<div class="row"><div><label>ক্লায়েন্টের মোবাইল</label><input id="clientNumber" type="tel"></div><div><label>বকেয়া ফি (টাকা)</label><input id="dueFees" type="number" min="0" step="1"></div></div>
+<div class="row"><div><label>সর্বশেষ তারিখ</label><input id="lastDate" type="date"></div><div><label>পরবর্তী তারিখ</label><input id="nextDate" type="date"></div></div>
+<label>মামলার অবস্থা</label><select id="status"><option>চলমান</option><option>নিষ্পত্তিকৃত</option><option>স্থগিত</option></select>
+<label>বিশেষ নির্দেশনা / নোট</label><textarea id="notes"></textarea>
+<div class="actions"><button type="submit">সংরক্ষণ করুন</button><button type="button" class="secondary" onclick="resetForm()">বাতিল</button></div>
+</form></div></section>
+<section id="approvals" class="hidden"><div class="section-title">Mohori-র তারিখ পরিবর্তনের প্রস্তাব</div><div id="proposalList"></div></section>
+<section id="users" class="hidden">
+ <div class="panel"><div class="section-title">＋ নতুন Mohori অ্যাকাউন্ট</div>
+ <div class="notice">Admin এখানে Mohori-র অ্যাকাউন্ট তৈরি করবেন। মোবাইল নম্বর ও অস্থায়ী Password Mohori-কে নিরাপদে দিন। Password কাউকে প্রকাশ্যে দেবেন না।</div>
+ <label>মহুরির নাম</label><input id="newMohoriName" placeholder="নাম">
+ <label>মোবাইল নম্বর</label><input id="newMohoriPhone" type="tel" placeholder="01XXXXXXXXX">
+ <label>প্রাথমিক Password (কমপক্ষে ৬ অক্ষর)</label><input id="newMohoriPassword" type="password">
+ <button onclick="createMohori()">অ্যাকাউন্ট তৈরি করুন</button>
+ </div>
+ <div class="panel" style="margin-top:12px"><div class="section-title">Mohori অ্যাকাউন্টসমূহ</div><div id="userList"></div></div>
+</section>
+<section id="settings" class="hidden">
+ <div class="panel"><div class="section-title">🔐 নিষ্পত্তি ও Restore PIN</div><p class="muted">Admin-এর ডিভাইসে PIN সেট করুন।</p>
+ <label>নতুন PIN (৪–৬ সংখ্যা)</label><input id="newPin" type="password" inputmode="numeric" maxlength="6"><label>PIN আবার লিখুন</label><input id="confirmPin" type="password" inputmode="numeric" maxlength="6">
+ <div class="actions"><button onclick="savePin()">PIN সংরক্ষণ করুন</button><button class="secondary" onclick="clearPin()">PIN পরিবর্তন/রিসেট</button></div><div class="muted" id="pinStatus"></div></div>
+ <div class="panel" style="margin-top:12px"><div class="section-title">🛡️ ডেটা Backup ও Restore</div>
+ <div class="notice">মামলার তথ্য Firebase Firestore-এ অনলাইনে সংরক্ষিত হবে। Admin প্রয়োজন হলে JSON Backup ডাউনলোড বা Restore করতে পারবেন। Restore করলে Cloud-এর বর্তমান মামলার তালিকা প্রতিস্থাপিত হবে।</div>
+ <div class="actions"><button onclick="exportBackup()">⬇ Backup ডাউনলোড</button><button class="secondary" onclick="$('importFile').click()">⬆ Backup Restore</button></div>
+ <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)"><div class="small muted" id="backupStatus"></div></div>
+</section>
+<section id="refs" class="hidden">
+ <div class="panel" id="referenceFormPanel">
+  <div class="section-title">＋ নতুন আইনি / Case Reference সংরক্ষণ</div>
+  <form id="referenceForm" onsubmit="saveReference(event)">
+   <input type="hidden" id="refEditId">
+   <label>রেফারেন্সের শিরোনাম *</label><input id="refTitle" required placeholder="যেমন: Injunction / Specific Relief Act"><label>মামলার নাম / পক্ষসমূহ</label><input id="refCaseName" placeholder="যেমন: Abdul Karim vs. Abdul Rahim">
+   <div class="row"><div><label>Citation (DLR / BLD / BLC / মামলা নং)</label><input id="refCitation" placeholder="যেমন: 55 DLR (HCD) 2023"></div><div><label>আদালত</label><input id="refCourt" placeholder="যেমন: High Court Division"></div></div>
+   <div class="row"><div><label>সাল</label><input id="refYear" inputmode="numeric" placeholder="যেমন: 2023"></div><div><label>আইন ও ধারা / Order / Rule</label><input id="refLaw" placeholder="যেমন: Specific Relief Act, s. 54"></div></div>
+   <label>রায়ের সারাংশ / গুরুত্বপূর্ণ পর্যবেক্ষণ</label><textarea id="refSummary" placeholder="রায়ের মূল সিদ্ধান্ত ও প্রাসঙ্গিক পর্যবেক্ষণ লিখুন"></textarea>
+   <label>অতিরিক্ত নোট / কীওয়ার্ড</label><textarea id="refNotes" placeholder="যে কোনো শব্দ, বিষয় বা নিজের নোট লিখুন"></textarea>
+   <label>রায়ের লিংক (ঐচ্ছিক)</label><input id="refUrl" type="url" placeholder="https://...">
+   <div class="actions"><button type="submit" id="refSaveBtn">রেফারেন্স সংরক্ষণ করুন</button><button type="button" class="secondary" onclick="resetReferenceForm()">ফর্ম পরিষ্কার</button></div>
+   <div class="small muted" id="referenceStatus"></div>
+  </form>
+ </div>
+ <div class="panel" style="margin-top:12px"><div class="section-title">📚 সংরক্ষিত আইনি রেফারেন্স খুঁজুন</div><input id="refSearch" placeholder="যেকোনো শব্দ লিখুন: Injunction, DLR, জমি, দখল, Order 39..." oninput="renderRefs()"><div class="small muted">একাধিক শব্দ লিখলেও যেকোনো একটি শব্দের সঙ্গে মিল থাকলে ফলাফল দেখাবে।</div><div id="refList"></div></div>
+</section>
+</div>
+<footer>ADVOCATE FAISAL DIARY · Firebase Cloud Edition</footer>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyCYL0xkkhldt40gccEw1fedkiwrR11xXuU",authDomain:"advocate-faisal-diary.firebaseapp.com",projectId:"advocate-faisal-diary",storageBucket:"advocate-faisal-diary.firebasestorage.app",messagingSenderId:"266805062144",appId:"1:266805062144:web:9518e397408e85b2b3c6e5"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore();
+const $=id=>document.getElementById(id);
+let currentUser=null, profile=null, cases=[], proposals=[], users=[], references=[], unsubCases=null, unsubProposals=null, unsubUsers=null, unsubReferences=null;
+const todayISO=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const isoPhone=p=>{let n=String(p||'').replace(/\D/g,'');if(n.startsWith('880'))return n;if(n.startsWith('0'))return '88'+n;if(n.startsWith('1'))return '880'+n;return n};
+const emailForPhone=p=>isoPhone(p)+'@afdiary.app';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isAdmin=()=>profile?.role==='admin';
+const isMohori=()=>profile?.role==='mohori';
+const activeCases=()=>cases.filter(c=>c.status!=='নিষ্পত্তিকৃত');
+const due=c=>c.status!=='নিষ্পত্তিকৃত'&&c.nextDate&&c.nextDate<todayISO();
+const refs=[['Injunction','Temporary / Permanent Injunction','Specific Relief Act, 1877; CPC Order XXXIX Rules 1–2','প্রাসঙ্গিক আইন ও রায় যাচাই করে সংরক্ষণ করুন।'],['Order 39 Rule 1','Temporary injunction','Code of Civil Procedure, 1908','মামলার সম্পত্তি নষ্ট, ক্ষতিগ্রস্ত বা হস্তান্তরের ঝুঁকি থাকলে প্রাসঙ্গিক হতে পারে।'],['Order 39 Rule 2','Injunction to restrain repetition or continuance of breach','Code of Civil Procedure, 1908','প্রযোজ্যতার জন্য মূল বিধান ও নজির যাচাই করুন।'],['Specific Relief Act','Specific Relief Act, 1877','বাংলাদেশের প্রচলিত আইন','ধারা ও সংশোধনী সরকারি উৎস থেকে যাচাই করুন।'],['Order 9 Rule 13','Setting aside decree ex parte','Code of Civil Procedure, 1908','তামাদি ও প্রযোজ্য শর্ত আলাদাভাবে যাচাই করুন।'],['Limitation','Limitation Act, 1908','বাংলাদেশের প্রচলিত আইন','নির্দিষ্ট প্রতিকারের তামাদি তফসিল অনুযায়ী যাচাই করুন।']];
+function setMsg(id,msg){if($(id))$(id).textContent=msg}
+function setBusy(id,b){if($(id))$(id).disabled=b}
+async function login(){let phone=$('loginPhone').value.trim(),pass=$('loginPassword').value;if(!phone||!pass){setMsg('loginMsg','মোবাইল নম্বর ও Password লিখুন।');return}setBusy('loginBtn',true);try{await auth.signInWithEmailAndPassword(emailForPhone(phone),pass);setMsg('loginMsg','Login হচ্ছে...')}catch(e){setMsg('loginMsg',friendlyAuth(e))}finally{setBusy('loginBtn',false)}}
+function friendlyAuth(e){let c=e?.code||'';if(c.includes('wrong-password')||c.includes('invalid-credential')||c.includes('user-not-found'))return 'মোবাইল নম্বর বা Password সঠিক নয়।';if(c.includes('too-many-requests'))return 'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।';if(c.includes('network'))return 'ইন্টারনেট সংযোগ পরীক্ষা করুন।';return 'Login করা যায়নি: '+(e.message||c)}
+async function logout(){if(unsubCases)unsubCases();if(unsubProposals)unsubProposals();if(unsubUsers)unsubUsers();if(unsubReferences)unsubReferences();await auth.signOut()}
+auth.onAuthStateChanged(async user=>{if(!user){if(unsubReferences)unsubReferences();references=[];currentUser=null;profile=null;$('loginView').classList.remove('hidden');$('appView').classList.add('hidden');return}currentUser=user;try{let snap=await db.collection('users').doc(user.uid).get();if(!snap.exists)throw new Error('আপনার User profile পাওয়া যায়নি। Admin-কে যোগাযোগ করুন।');profile=snap.data();if(profile['active'] !== true && profile['active'] !== 'true')throw new Error('আপনার অ্যাকাউন্ট নিষ্ক্রিয় করা হয়েছে। Admin-এর সঙ্গে যোগাযোগ করুন।');if(!['admin','mohori'].includes(profile.role))throw new Error('অ্যাকাউন্টের Role সঠিক নয়।');$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userLine').textContent=(profile.name||'ব্যবহারকারী')+' · '+(isAdmin()?'Admin':'Mohori');configureRole();subscribeData();show('home')}catch(e){alert(e.message);await auth.signOut()}});
+function configureRole(){['navAdd','quickAdd','navApprovals','navUsers','navRefs'].forEach(id=>$(id).classList.toggle('hidden',!isAdmin()));$('refs').classList.toggle('hidden',!isAdmin());$('referenceFormPanel').classList.toggle('hidden',!isAdmin());$('caseExports').classList.toggle('hidden',!isAdmin());$('casesHeading').textContent=isAdmin()?'সকল মামলা':'আমার বরাদ্দ মামলা';$('today').textContent='আজ: '+new Date().toLocaleDateString('bn-BD',{year:'numeric',month:'long',day:'numeric'});$('pinStatus').textContent=localStorage.getItem('afdiary_disposal_pin')?'এই ডিভাইসে PIN সেট করা আছে।':'এখনো PIN সেট করা হয়নি।'}
+function subscribeData(){if(unsubCases)unsubCases();if(unsubProposals)unsubProposals();if(unsubUsers)unsubUsers();if(unsubReferences)unsubReferences();references=[];
+ let q=db.collection('cases');if(isMohori())q=q.where('mohoriId','==',currentUser.uid);
+ unsubCases=q.onSnapshot(s=>{cases=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>alert('মামলার তথ্য লোড হয়নি: '+e.message));
+ let pq=db.collection('proposals');if(isMohori())pq=pq.where('mohoriId','==',currentUser.uid);
+ unsubProposals=pq.onSnapshot(s=>{proposals=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));
+ if(isAdmin()){unsubUsers=db.collection('users').where('role','==','mohori').onSnapshot(s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));renderUsers();fillMohoriSelect()},e=>console.error(e));unsubReferences=db.collection('references').onSnapshot(s=>{references=s.docs.map(d=>({id:d.id,...d.data()}));references.sort((a,b)=>{let av=a.updatedAt?.toMillis?.()||a.createdAt?.toMillis?.()||0,bv=b.updatedAt?.toMillis?.()||b.createdAt?.toMillis?.()||0;return bv-av});renderRefs()},e=>{console.error(e);setMsg('referenceStatus','রেফারেন্স লোড হয়নি: '+e.message)});}
+}
+function show(p){if(p==='refs'&&!isAdmin()){alert('আইনি রেফারেন্স দেখার অনুমতি শুধু Admin-এর আছে।');p='home'}document.querySelectorAll('#appView>section').forEach(s=>s.classList.add('hidden'));$(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=({home:'ড্যাশবোর্ড',cases:'মামলা',special:'Special Cases',due:'Due Cases',disposed:'নিষ্পত্তিকৃত মামলা',add:'মামলা যুক্ত / সম্পাদনা',approvals:'অনুমোদন',users:'মহুরি ব্যবস্থাপনা',refs:'আইনি রেফারেন্স',settings:'PIN ও Backup'})[p]||p;if(p==='add')$('formTitle').textContent=$('editId').value?'মামলার তথ্য সম্পাদনা':'নতুন মামলা যুক্ত করুন';if(p==='approvals')renderProposals();if(p==='refs')renderRefs()}
+function card(c){let cls=c.pending?'pending':due(c)?'overdue':'';let assignment=c.mohoriName?`<span class="tag">${esc(c.mohoriName)}</span>`:'';let actions='';
+ if(isAdmin()){actions+=`<button class="secondary" onclick="editCase('${c.id}')">Edit / Update</button><button class="secondary" onclick="toggleSpecial('${c.id}')">${c.special?'Special বাদ দিন':'⭐ Special করুন'}</button>`;if(c.status!=='নিষ্পত্তিকৃত')actions+=`<button class="secondary" onclick="markDisposed('${c.id}')">✓ নিষ্পত্তি</button>`;else actions+=`<button onclick="restoreCase('${c.id}')">↶ Restore</button>`;actions+=`<button class="danger" onclick="deleteCase('${c.id}')">Delete</button>`}
+ if(isMohori()&&c.status!=='নিষ্পত্তিকৃত')actions+=`<button class="secondary" onclick="proposeDate('${c.id}')">তারিখ পরিবর্তনের প্রস্তাব</button>`;
+ let next=isMohori()?'পরবর্তী তারিখ: ':'পরবর্তী তারিখ: ';
+ return `<article class="case ${cls}"><h3>${esc(c.plaintiff)} বনাম ${esc(c.defendant)}</h3><div class="small">${esc(c.number)} · ${esc(c.kind||'')}</div><div><span class="tag">${esc(c.court||'আদালত উল্লেখ নেই')}</span>${assignment}${c.special?'<span class="tag">⭐ Special</span>':''}${c.pending?'<span class="tag blue">Pending</span>':''}${due(c)?'<span class="tag red">Due</span>':''}${c.status==='নিষ্পত্তিকৃত'?'<span class="tag" style="background:#d9f2e2;color:#17643a">✓ নিষ্পত্তিকৃত</span>':''}</div><div class="small">${next}<b>${esc(c.nextDate||'নির্ধারিত নয়')}</b> · সর্বশেষ: <b>${esc(c.lastDate||'নেই')}</b></div>${isAdmin()?`<div class="small">ক্লায়েন্ট: <b>${esc(c.clientNumber||'নেই')}</b> · বকেয়া ফি: <b>${c.dueFees?Number(c.dueFees).toLocaleString('en-US')+' টাকা':'নেই'}</b></div>`:''}${c.notes?`<div class="small">${esc(c.notes)}</div>`:''}<div class="actions">${actions}</div></article>`}
+function renderCases(){let q=($('search')?.value||'').toLowerCase();let list=cases.filter(c=>[c.number,c.plaintiff,c.defendant,c.court,c.kind,c.mohoriName].join(' ').toLowerCase().includes(q));$('caseList').innerHTML=list.length?list.map(card).join(''):'<div class="empty">কোনো মামলা পাওয়া যায়নি</div>'}
+function renderAll(){if(!currentUser)return;let active=activeCases(),over=active.filter(due),pending=proposals.filter(p=>p.status==='pending');let metrics=[['দেখার অনুমতি আছে',cases.length],['চলমান মামলা',active.length],['আজকের মামলা',active.filter(c=>c.nextDate===todayISO()).length],['Due Cases',over.length],['Pending Approval',pending.length],['Special Cases',cases.filter(c=>c.special).length],['নিষ্পত্তিকৃত',cases.filter(c=>c.status==='নিষ্পত্তিকৃত').length]];if(isAdmin())metrics.push(['মহুরি',users.length]);$('metrics').innerHTML=metrics.map(x=>`<div class="card"><div class="metric">${x[1]}</div><div class="label">${x[0]}</div></div>`).join('');$('homeDue').innerHTML=over.length?over.map(card).join(''):'<div class="empty">কোনো Due মামলা নেই</div>';$('homePending').innerHTML=pending.length?pending.map(proposalCard).join(''):'<div class="empty">অনুমোদনের অপেক্ষায় কিছু নেই</div>';$('dueList').innerHTML=over.length?over.map(card).join(''):'<div class="empty">কোনো Due মামলা নেই</div>';$('specialList').innerHTML=cases.filter(c=>c.special).map(card).join('')||'<div class="empty">কোনো Special মামলা নেই</div>';$('disposedList').innerHTML=cases.filter(c=>c.status==='নিষ্পত্তিকৃত').map(card).join('')||'<div class="empty">নিষ্পত্তিকৃত মামলা নেই</div>';renderCases();renderRefs();renderProposals()}
+async function saveCase(e){e.preventDefault();if(!isAdmin())return alert('শুধু Admin মামলা তৈরি বা সম্পাদনা করতে পারবেন।');let id=$('editId').value,old=cases.find(c=>c.id===id)||{},mId=$('mohoriSelect').value,m=users.find(u=>u.id===mId);let status=old.status==='নিষ্পত্তিকৃত'?'নিষ্পত্তিকৃত':$('status').value;let data={number:$('number').value.trim(),kind:$('kind').value,plaintiff:$('plaintiff').value.trim(),defendant:$('defendant').value.trim(),court:$('court').value.trim(),mohoriId:mId||'',mohoriName:m?.name||'',clientNumber:$('clientNumber').value.trim(),dueFees:$('dueFees').value,lastDate:old.status==='নিষ্পত্তিকৃত'?old.lastDate:$('lastDate').value,nextDate:old.status==='নিষ্পত্তিকৃত'?old.nextDate:$('nextDate').value,status,notes:$('notes').value.trim(),special:!!old.special,createdAt:old.createdAt||firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};if(status==='নিষ্পত্তিকৃত'&&old.status!=='নিষ্পত্তিকৃত')data.disposedDate=todayISO();if(status!=='নিষ্পত্তিকৃত')data.disposedDate='';try{if(id)await db.collection('cases').doc(id).update(data);else await db.collection('cases').add(data);resetForm();show('cases')}catch(err){alert('সংরক্ষণ হয়নি: '+err.message)}}
+function resetForm(){$('caseForm').reset();$('editId').value='';$('status').disabled=false;$('lastDate').disabled=false;$('nextDate').disabled=false}
+function editCase(id){if(!isAdmin())return;let c=cases.find(x=>x.id===id);if(!c)return;['number','kind','plaintiff','defendant','court','clientNumber','dueFees','lastDate','nextDate','status','notes'].forEach(k=>$(k).value=c[k]??'');$('mohoriSelect').value=c.mohoriId||'';$('editId').value=id;$('status').disabled=c.status==='নিষ্পত্তিকৃত';$('lastDate').disabled=c.status==='নিষ্পত্তিকৃত';$('nextDate').disabled=c.status==='নিষ্পত্তিকৃত';show('add')}
+async function toggleSpecial(id){if(!isAdmin())return;let c=cases.find(x=>x.id===id);try{await db.collection('cases').doc(id).update({special:!c.special,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){alert(e.message)}}
+async function deleteCase(id){if(!isAdmin()||!confirm('এই মামলা স্থায়ীভাবে মুছে ফেলবেন?'))return;try{await db.collection('cases').doc(id).delete()}catch(e){alert(e.message)}}
+function pinCheck(action){let saved=localStorage.getItem('afdiary_disposal_pin');if(!saved){alert('আগে PIN সেট করুন।');show('settings');return false}let entered=prompt(action+' করতে PIN দিন:');if(entered===null)return false;if(entered!==saved){alert('ভুল PIN।');return false}return true}
+async function markDisposed(id){if(!isAdmin())return;let c=cases.find(x=>x.id===id);if(!c||c.status==='নিষ্পত্তিকৃত'||!pinCheck('মামলা নিষ্পত্তি'))return;if(!confirm('নিশ্চিত? মামলাটি নিষ্পত্তিকৃত তালিকায় যাবে।'))return;try{await db.collection('cases').doc(id).update({status:'নিষ্পত্তিকৃত',disposedDate:todayISO(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){alert(e.message)}}
+async function restoreCase(id){if(!isAdmin())return;let c=cases.find(x=>x.id===id);if(!c||c.status!=='নিষ্পত্তিকৃত'||!pinCheck('Restore'))return;if(!confirm('মামলাটি আবার চলমান করবেন?'))return;try{await db.collection('cases').doc(id).update({status:'চলমান',updatedAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){alert(e.message)}}
+async function savePin(){if(!isAdmin())return;let a=$('newPin').value,b=$('confirmPin').value;if(!/^\d{4,6}$/.test(a))return alert('PIN ৪–৬ সংখ্যার হতে হবে।');if(a!==b)return alert('PIN মিলছে না।');localStorage.setItem('afdiary_disposal_pin',a);$('newPin').value='';$('confirmPin').value='';setMsg('pinStatus','PIN সংরক্ষিত হয়েছে।')}
+function clearPin(){let old=localStorage.getItem('afdiary_disposal_pin');if(!old)return alert('PIN সেট করা নেই।');if(prompt('বর্তমান PIN দিন:')!==old)return alert('ভুল PIN।');localStorage.removeItem('afdiary_disposal_pin');setMsg('pinStatus','PIN মুছে ফেলা হয়েছে।')}
+async function proposeDate(id){let c=cases.find(x=>x.id===id);if(!c||!isMohori())return;let date=prompt('প্রস্তাবিত নতুন তারিখ (YYYY-MM-DD) লিখুন:',c.nextDate||'');if(date===null)return;if(date&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return alert('তারিখ YYYY-MM-DD ফরম্যাটে দিন।');let note=prompt('কেন তারিখ পরিবর্তন প্রয়োজন?');if(note===null)return;try{await db.collection('proposals').add({caseId:id,caseNumber:c.number,caseTitle:c.plaintiff+' বনাম '+c.defendant,mohoriId:currentUser.uid,mohoriName:profile.name||'',oldDate:c.nextDate||'',proposedDate:date,note,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});alert('প্রস্তাব Admin-এর কাছে পাঠানো হয়েছে।')}catch(e){alert('প্রস্তাব পাঠানো যায়নি: '+e.message)}}
+function proposalCard(p){return `<article class="case pending"><h3>${esc(p.caseNumber)} · ${esc(p.caseTitle||'')}</h3><div class="small">মহুরি: ${esc(p.mohoriName||'')} · আগের তারিখ: ${esc(p.oldDate||'নেই')} · প্রস্তাবিত: <b>${esc(p.proposedDate||'তারিখ পরিবর্তন নয়')}</b></div><div class="small">${esc(p.note||'')}</div><span class="tag blue">${p.status==='pending'?'অনুমোদনের অপেক্ষায়':p.status==='approved'?'অনুমোদিত':'বাতিল'}</span>${isAdmin()&&p.status==='pending'?`<div class="actions"><button onclick="approveProposal('${p.id}')">Approve</button><button class="danger" onclick="rejectProposal('${p.id}')">Reject</button></div>`:''}</article>`}
+function renderProposals(){if(!$('proposalList'))return;let list=isAdmin()?proposals.filter(p=>p.status==='pending'):proposals;$('proposalList').innerHTML=list.length?list.map(proposalCard).join(''):'<div class="empty">কোনো প্রস্তাব নেই</div>'}
+async function approveProposal(id){if(!isAdmin())return;let p=proposals.find(x=>x.id===id);if(!p||p.status!=='pending')return;try{let batch=db.batch();let caseRef=db.collection('cases').doc(p.caseId);if(p.proposedDate)batch.update(caseRef,{nextDate:p.proposedDate,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});batch.update(db.collection('proposals').doc(id),{status:'approved',reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:currentUser.uid});await batch.commit()}catch(e){alert('অনুমোদন হয়নি: '+e.message)}}
+async function rejectProposal(id){if(!isAdmin())return;try{await db.collection('proposals').doc(id).update({status:'rejected',reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:currentUser.uid})}catch(e){alert(e.message)}}
+async function createMohori(){if(!isAdmin())return;let name=$('newMohoriName').value.trim(),phone=$('newMohoriPhone').value.trim(),pass=$('newMohoriPassword').value;if(!name||!phone||pass.length<6)return alert('নাম, মোবাইল এবং কমপক্ষে ৬ অক্ষরের Password দিন।');let email=emailForPhone(phone);let dup=users.some(u=>u.phone===phone||u.email===email);if(dup)return alert('এই মোবাইল নম্বরে Mohori অ্যাকাউন্ট আছে।');let secondaryApp;try{secondaryApp=firebase.initializeApp(firebaseConfig,'secondary-'+Date.now());let secondaryAuth=secondaryApp.auth();let cred=await secondaryAuth.createUserWithEmailAndPassword(email,pass);await db.collection('users').doc(cred.user.uid).set({name,phone,email,role:'mohori',active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});await secondaryAuth.signOut();await secondaryApp.delete();$('newMohoriName').value='';$('newMohoriPhone').value='';$('newMohoriPassword').value='';alert('Mohori অ্যাকাউন্ট তৈরি হয়েছে। এখন তিনি মোবাইল নম্বর ও Password দিয়ে Login করতে পারবেন।')}catch(e){if(secondaryApp)try{await secondaryApp.delete()}catch(_){}alert('অ্যাকাউন্ট তৈরি হয়নি: '+e.message+' । একই মোবাইল/Email আগে থেকে থাকলে Firebase Authentication Users পরীক্ষা করুন।')}}
+async function toggleUserActive(id,active){if(!isAdmin())return;try{await db.collection('users').doc(id).update({active:!active})}catch(e){alert('পরিবর্তন হয়নি: '+e.message)}}
+function renderUsers(){if(!$('userList'))return;$('userList').innerHTML=users.length?users.map(u=>`<div class="case"><b>${esc(u.name)}</b><div class="small">${esc(u.phone||'')} · ${u.active?'সক্রিয়':'নিষ্ক্রিয়'}</div><button class="${u.active?'danger':'secondary'}" onclick="toggleUserActive('${u.id}',${!!u.active})">${u.active?'অ্যাকাউন্ট বন্ধ করুন':'আবার চালু করুন'}</button></div>`).join(''):'<div class="empty">কোনো Mohori অ্যাকাউন্ট নেই</div>'}
+function fillMohoriSelect(){if(!$('mohoriSelect'))return;let current=$('mohoriSelect').value;$('mohoriSelect').innerHTML='<option value="">মহুরি নির্বাচন করুন</option>'+users.filter(u=>u.active).map(u=>`<option value="${u.id}">${esc(u.name)} (${esc(u.phone||'')})</option>`).join('');$('mohoriSelect').value=current}
+function exportBackup(){if(!isAdmin())return;let payload={app:'ADVOCATE FAISAL DIARY',version:3,exportedAt:new Date().toISOString(),cases};let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='advocate-faisal-diary-backup-'+todayISO()+'.json';a.click();URL.revokeObjectURL(a.href);setMsg('backupStatus','Backup ডাউনলোড হয়েছে।')}
+async function importBackup(e){if(!isAdmin())return;let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text()),incoming=Array.isArray(d)?d:d.cases;if(!Array.isArray(incoming))throw Error('invalid');if(!confirm('বর্তমান Cloud-এর '+cases.length+'টি মামলার বদলে Backup-এর '+incoming.length+'টি মামলা Restore হবে। চালাবেন?'))return;let batch=db.batch();for(let c of incoming){let id=c.id||db.collection('cases').doc().id;let data={...c};delete data.id;batch.set(db.collection('cases').doc(id),data)}await batch.commit();alert('Backup Cloud-এ Restore হয়েছে।')}catch(err){alert('Restore ব্যর্থ: '+err.message)}finally{$('importFile').value=''}}
+function downloadCasesCSV(){if(!isAdmin()||!cases.length)return alert('ডাউনলোড করার মতো মামলা নেই।');let headers=['মামলা নম্বর','ধরন','বাদী','বিবাদী','আদালত','মহুরি','অবস্থা','সর্বশেষ তারিখ','পরবর্তী তারিখ','নিষ্পত্তির তারিখ','ক্লায়েন্ট নম্বর','বকেয়া ফি','নোট'];let quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';let lines=[headers,...cases.map(c=>[c.number,c.kind,c.plaintiff,c.defendant,c.court,c.mohoriName,c.status,c.lastDate,c.nextDate,c.disposedDate,c.clientNumber,c.dueFees,c.notes])].map(r=>r.map(quote).join(','));let blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='advocate-faisal-diary-cases-'+todayISO()+'.csv';a.click();URL.revokeObjectURL(a.href)}
+function downloadCasesPDF(){if(!isAdmin()||!cases.length)return alert('PDF করার মতো মামলা নেই।');let rows=cases.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.number)}</td><td>${esc(c.plaintiff)} বনাম ${esc(c.defendant)}</td><td>${esc(c.court)}</td><td>${esc(c.mohoriName)}</td><td>${esc(c.status)}</td><td>${esc(c.nextDate)}</td></tr>`).join('');let w=window.open('','_blank');if(!w)return alert('Pop-up অনুমতি দিন।');w.document.write(`<meta charset="utf-8"><title>ADVOCATE FAISAL DIARY</title><style>body{font-family:system-ui;padding:20px}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border:1px solid #888;padding:6px}h2{text-align:center}</style><h2>ADVOCATE FAISAL DIARY · সকল মামলা</h2><table><tr><th>ক্রম</th><th>মামলা নং</th><th>পক্ষসমূহ</th><th>আদালত</th><th>মহুরি</th><th>অবস্থা</th><th>পরবর্তী তারিখ</th></tr>${rows}</table><script>onload=()=>print()<\/script>`);w.document.close()}
+function renderRefs(){if(!$('refList')||!isAdmin())return;let q=String($('refSearch')?.value||'').normalize('NFKC').toLocaleLowerCase('bn').trim();let terms=q.split(/\s+/).filter(Boolean);let saved=references.map(r=>({title:r.title||'',caseName:r.caseName||'',citation:r.citation||'',court:r.court||'',year:r.year||'',law:r.law||'',summary:r.summary||'',notes:r.notes||'',url:r.url||'',id:r.id,source:'saved'}));let fixed=refs.map(r=>({title:r[0],caseName:r[1],law:r[2],summary:r[3],source:'builtin'}));let all=[...saved,...fixed];let matched=all.filter(r=>{let hay=Object.values(r).filter(v=>typeof v==='string').join(' ').normalize('NFKC').toLocaleLowerCase('bn');return !terms.length||terms.some(t=>hay.includes(t))});$('refList').innerHTML=matched.map(r=>{let url=String(r.url||'').trim();let safeUrl=/^https?:\/\//i.test(url)?url:'';return `<article class="case"><h3>${esc(r.title)}</h3>${r.caseName?`<div><b>${esc(r.caseName)}</b></div>`:''}${r.citation?`<div class="small"><b>Citation:</b> ${esc(r.citation)}</div>`:''}${r.court?`<div class="small"><b>আদালত:</b> ${esc(r.court)}</div>`:''}${r.year?`<span class="tag">${esc(r.year)}</span>`:''}${r.law?`<div class="small"><b>আইন / ধারা:</b> ${esc(r.law)}</div>`:''}${r.summary?`<p class="small">${esc(r.summary)}</p>`:''}${r.notes?`<div class="small"><b>নোট / কীওয়ার্ড:</b> ${esc(r.notes)}</div>`:''}${safeUrl?`<div class="small"><a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">রায়ের লিংক খুলুন</a></div>`:''}${r.source==='saved'?`<div class="actions"><button type="button" class="secondary" onclick="editReference('${r.id}')">সম্পাদনা</button><button type="button" class="danger" onclick="deleteReference('${r.id}')">মুছুন</button></div>`:''}</article>`}).join('')||'<div class="empty">কোনো রেফারেন্স পাওয়া যায়নি</div>'}
+function resetReferenceForm(){if(!$('referenceForm'))return;$('referenceForm').reset();$('refEditId').value='';$('refSaveBtn').textContent='রেফারেন্স সংরক্ষণ করুন';setMsg('referenceStatus','')}
+async function saveReference(e){e.preventDefault();if(!isAdmin())return alert('শুধু Admin রেফারেন্স সংরক্ষণ করতে পারবেন।');let title=$('refTitle').value.trim();if(!title)return alert('রেফারেন্সের শিরোনাম লিখুন।');let url=$('refUrl').value.trim();if(url&&!/^https?:\/\//i.test(url))return alert('রায়ের লিংক http:// অথবা https:// দিয়ে শুরু হতে হবে।');let data={title,caseName:$('refCaseName').value.trim(),citation:$('refCitation').value.trim(),court:$('refCourt').value.trim(),year:$('refYear').value.trim(),law:$('refLaw').value.trim(),summary:$('refSummary').value.trim(),notes:$('refNotes').value.trim(),url,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};let editId=$('refEditId').value;try{if(editId){await db.collection('references').doc(editId).update(data)}else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection('references').add(data)}resetReferenceForm();setMsg('referenceStatus',editId?'রেফারেন্স আপডেট হয়েছে।':'রেফারেন্স Firestore-এ সংরক্ষিত হয়েছে।')}catch(err){setMsg('referenceStatus','সংরক্ষণ হয়নি: '+err.message);alert('রেফারেন্স সংরক্ষণ হয়নি: '+err.message)}}
+function editReference(id){if(!isAdmin())return;let r=references.find(x=>x.id===id);if(!r)return;$('refEditId').value=id;$('refTitle').value=r.title||'';$('refCaseName').value=r.caseName||'';$('refCitation').value=r.citation||'';$('refCourt').value=r.court||'';$('refYear').value=r.year||'';$('refLaw').value=r.law||'';$('refSummary').value=r.summary||'';$('refNotes').value=r.notes||'';$('refUrl').value=r.url||'';$('refSaveBtn').textContent='পরিবর্তন সংরক্ষণ করুন';$('referenceFormPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+async function deleteReference(id){if(!isAdmin()||!confirm('এই রেফারেন্স স্থায়ীভাবে মুছে ফেলবেন?'))return;try{await db.collection('references').doc(id).delete();if($('refEditId').value===id)resetReferenceForm();setMsg('referenceStatus','রেফারেন্স মুছে ফেলা হয়েছে।')}catch(err){alert('মুছে ফেলা যায়নি: '+err.message)}}
+</script>
+</body></html>
