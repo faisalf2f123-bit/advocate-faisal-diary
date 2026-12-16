@@ -36,7 +36,7 @@ label{font-size:13px;font-weight:650;color:#34465a}textarea{min-height:75px;resi
 
 .date-dashboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
 .date-tile{border:1px solid #e2e8f0;border-radius:14px;padding:14px;min-width:0;box-shadow:0 2px 8px #10243a0a}
-.date-tile.today{background:#fff1f0;border-color:#f4d4d1}
+.date-tile.today{background:#e9f7ef;border-color:#b9e3c8}
 .date-tile.tomorrow{background:#eef6ff;border-color:#d6e7fb}
 .date-tile.next{background:#eff8f1;border-color:#d8ebdc}
 .date-tile .date-label{font-size:12px;font-weight:700;color:#596779;margin-bottom:5px}
@@ -50,7 +50,7 @@ label{font-size:13px;font-weight:650;color:#34465a}textarea{min-height:75px;resi
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .calendar-weekday{text-align:center;font-size:12px;font-weight:800;color:#64748b;padding:7px 0}
 .calendar-day{min-height:66px;border:1px solid #e5eaf0;border-radius:9px;background:#f9fbfd;color:var(--ink);padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:13px}
-.calendar-day.muted-day{opacity:.35}.calendar-day.today-day{border:2px solid var(--gold)}.calendar-day.selected-day{background:#e8f2ff;border:2px solid #3978b9}.calendar-day.has-cases{background:#fff5e6}.calendar-day .day-count{font-size:10px;background:#cfe7ff;color:#174d7b;border-radius:20px;padding:1px 5px;font-weight:800}
+.calendar-day.muted-day{opacity:.35}.calendar-day.today-day{background:#dff5e6;border:2px solid #239653;color:#14532d;font-weight:800}.calendar-day.selected-day{background:#e8f2ff;border:2px solid #3978b9;color:#174d7b}.calendar-day.today-day.selected-day{background:#dff5e6;border:3px solid #168344;box-shadow:inset 0 0 0 2px #dbeafe}.calendar-day.has-cases:not(.today-day):not(.selected-day){background:#fff5e6}.calendar-day .day-count{font-size:10px;background:#cfe7ff;color:#174d7b;border-radius:20px;padding:1px 5px;font-weight:800}
 .calendar-results{margin-top:14px}.calendar-results h3{font-size:16px;margin:0 0 8px}
 @media(max-width:420px){.calendar-grid{gap:3px}.calendar-day{min-height:56px;font-size:12px}.calendar-weekday{font-size:10px}}
 
@@ -176,6 +176,7 @@ let currentUser=null, profile=null, cases=[], proposals=[], users=[], references
 let caseFilterMode='all';
 const todayISO=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected=todayISO();
+let calendarObservedToday=todayISO();
 const isoPhone=p=>{let n=String(p||'').replace(/\D/g,'');if(n.startsWith('880'))return n;if(n.startsWith('0'))return '88'+n;if(n.startsWith('1'))return '880'+n;return n};
 const emailForPhone=p=>isoPhone(p)+'@afdiary.app';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -226,7 +227,7 @@ function subscribeData(){if(unsubCases)unsubCases();if(unsubProposals)unsubPropo
  unsubProposals=pq.onSnapshot(s=>{proposals=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));
  if(isAdmin()){unsubUsers=db.collection('users').where('role','==','mohori').onSnapshot(s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));renderUsers();fillMohoriSelect()},e=>console.error(e));unsubReferences=db.collection('references').onSnapshot(s=>{references=s.docs.map(d=>({id:d.id,...d.data()}));references.sort((a,b)=>{let av=a.updatedAt?.toMillis?.()||a.createdAt?.toMillis?.()||0,bv=b.updatedAt?.toMillis?.()||b.createdAt?.toMillis?.()||0;return bv-av});renderRefs()},e=>{console.error(e);setMsg('referenceStatus','রেফারেন্স লোড হয়নি: '+e.message)});}
 }
-function show(p){const allowed=['home','cases','calendar','special','due','disposed','add','approvals','users','refs','settings'];if(!allowed.includes(p))p='home';if(['add','approvals','users','refs'].includes(p)&&!isAdmin()){alert('এই পেজটি দেখার অনুমতি শুধু Admin-এর আছে।');p='home'}document.querySelectorAll('#appView>section').forEach(s=>s.classList.add('hidden'));const target=$(p);if(!target){console.error('Page not found:',p);return}target.classList.remove('hidden');target.scrollIntoView({block:'start',behavior:'instant'});document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=({home:'ড্যাশবোর্ড',cases:'মামলা',calendar:'মামলার ক্যালেন্ডার',special:'Special Cases',due:'Due Cases',disposed:'নিষ্পত্তিকৃত মামলা',add:'মামলা যুক্ত / সম্পাদনা',approvals:'অনুমোদন',users:'মহুরি ব্যবস্থাপনা',refs:'আইনি রেফারেন্স',settings:'PIN ও Backup'})[p]||p;if(p==='cases'&&caseFilterMode==='all')$('casesHeading').textContent=isAdmin()?'সকল মামলা':'আমার বরাদ্দ মামলা';if(p==='add')$('formTitle').textContent=$('editId').value?'মামলার তথ্য সম্পাদনা':'নতুন মামলা যুক্ত করুন';if(p==='approvals')renderProposals();if(p==='refs')renderRefs();if(p==='home')renderAll();if(p==='calendar')renderCalendar()}
+function show(p){const allowed=['home','cases','calendar','special','due','disposed','add','approvals','users','refs','settings'];if(!allowed.includes(p))p='home';if(['add','approvals','users','refs'].includes(p)&&!isAdmin()){alert('এই পেজটি দেখার অনুমতি শুধু Admin-এর আছে।');p='home'}document.querySelectorAll('#appView>section').forEach(s=>s.classList.add('hidden'));const target=$(p);if(!target){console.error('Page not found:',p);return}target.classList.remove('hidden');target.scrollIntoView({block:'start',behavior:'instant'});document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=({home:'ড্যাশবোর্ড',cases:'মামলা',calendar:'মামলার ক্যালেন্ডার',special:'Special Cases',due:'Due Cases',disposed:'নিষ্পত্তিকৃত মামলা',add:'মামলা যুক্ত / সম্পাদনা',approvals:'অনুমোদন',users:'মহুরি ব্যবস্থাপনা',refs:'আইনি রেফারেন্স',settings:'PIN ও Backup'})[p]||p;if(p==='cases'&&caseFilterMode==='all')$('casesHeading').textContent=isAdmin()?'সকল মামলা':'আমার বরাদ্দ মামলা';if(p==='add')$('formTitle').textContent=$('editId').value?'মামলার তথ্য সম্পাদনা':'নতুন মামলা যুক্ত করুন';if(p==='approvals')renderProposals();if(p==='refs')renderRefs();if(p==='home')renderAll();if(p==='calendar'){calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);calendarSelected=todayISO();calendarObservedToday=calendarSelected;renderCalendar()}}
 function card(c){let cls=c.pending?'pending':due(c)?'overdue':'';let assignment=c.mohoriName?`<span class="tag">${esc(c.mohoriName)}</span>`:'';let actions='';
  if(isAdmin()){actions+=`<button class="secondary" onclick="editCase('${c.id}')">Edit / Update</button><button class="secondary" onclick="toggleSpecial('${c.id}')">${c.special?'Special বাদ দিন':'⭐ Special করুন'}</button>`;if(c.status!=='নিষ্পত্তিকৃত')actions+=`<button class="secondary" onclick="markDisposed('${c.id}')">✓ নিষ্পত্তি</button>`;else actions+=`<button onclick="restoreCase('${c.id}')">↶ Restore</button>`;actions+=`<button class="danger" onclick="deleteCase('${c.id}')">Delete</button>`}
  if(isMohori()&&c.status!=='নিষ্পত্তিকৃত')actions+=`<button class="secondary" onclick="proposeDate('${c.id}')">তারিখ পরিবর্তনের প্রস্তাব</button>`;
@@ -281,8 +282,24 @@ function renderDateDashboard(){
  }else $('homeNextCases').innerHTML='<div class="empty">পরবর্তী ১০ দিনে কোনো মামলা নেই</div>';
 }
 
+function refreshCalendarDate(){
+ let now=todayISO();
+ if(now!==calendarObservedToday){
+  calendarObservedToday=now;
+  calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  calendarSelected=now;
+  if(!$('calendar').classList.contains('hidden'))renderCalendar();
+  if(!$('home').classList.contains('hidden'))renderDateDashboard();
+ }
+}
+window.addEventListener('focus',refreshCalendarDate);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCalendarDate()});
+setInterval(refreshCalendarDate,60000);
 function shiftCalendar(delta){calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+delta,1);renderCalendar()}
 function selectCalendarDate(iso){calendarSelected=iso;renderCalendar()}
+window.openMetric=openMetric;
+window.shiftCalendar=shiftCalendar;
+window.selectCalendarDate=selectCalendarDate;
 function renderCalendar(){
  const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();
  $('calendarMonth').textContent=calendarMonth.toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
