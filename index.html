@@ -4,6 +4,7 @@
 <link rel="icon" type="image/png" href="advocate-faisal-diary-icon-512.png">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="application-name" content="ADVOCATE FAISAL DIARY">
+<meta name="app-build" content="calendar-init-fix-2026-12-16">
 <meta name="theme-color" content="#10243a">
 <title>ADVOCATE FAISAL DIARY</title>
 <style>
@@ -171,10 +172,10 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
 const $=id=>document.getElementById(id);
 let currentUser=null, profile=null, cases=[], proposals=[], users=[], references=[], unsubCases=null, unsubProposals=null, unsubUsers=null, unsubReferences=null;
-let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected=todayISO();
 const todayISO=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const isoPhone=p=>{let n=String(p||'').replace(/\D/g,'');if(n.startsWith('880'))return n;if(n.startsWith('0'))return '88'+n;if(n.startsWith('1'))return '880'+n;return n};
-const emailForPhone=p=>isoPhone(p)+'@afdiary.app';
+function emailForPhone(p){return isoPhone(p)+'@afdiary.app';}
+let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected=todayISO();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isAdmin=()=>profile?.role==='admin';
 const isMohori=()=>profile?.role==='mohori';
