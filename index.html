@@ -4,7 +4,7 @@
 <link rel="icon" type="image/png" href="advocate-faisal-diary-icon-512.png">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="application-name" content="ADVOCATE FAISAL DIARY">
-<meta name="afd-build" content="dashboard-clickable-metrics-2026-12-17">
+<meta name="afd-build" content="due-inline-date-activity-reference-order-2026-12-19">
 <meta name="theme-color" content="#10243a">
 <title>ADVOCATE FAISAL DIARY</title>
 <style>
@@ -28,7 +28,8 @@ label{font-size:13px;font-weight:650;color:#34465a}textarea{min-height:75px;resi
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.case{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0;background:white}
 .case.pending{border-left:5px solid #2484d6;background:var(--blue)}.case.overdue{border-left:5px solid #c64a43;background:var(--red)}
 .case h3{margin:0 0 6px;font-size:16px}.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf1f5;font-size:11px;margin:3px 4px 3px 0}.tag.blue{background:#cfe7ff;color:#075b9c}.tag.red{background:#ffd9d6;color:#9a2924}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.hidden{display:none!important}.section-title{font-size:16px;font-weight:800;margin:4px 0 10px}.empty{padding:22px;text-align:center;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.due-editor{margin-top:10px;padding:10px;border:1px dashed #cbd6e2;border-radius:10px;background:#f8fbff}.due-editor label{display:block}.due-editor .due-fields{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.due-editor input{margin:4px 0 8px}.due-editor button{margin-top:2px}@media(max-width:520px){.due-editor .due-fields{grid-template-columns:1fr}}.hidden{display:none!important}.section-title{font-size:16px;font-weight:800;margin:4px 0 10px}.empty{padding:22px;text-align:center;color:var(--muted)}
 .small{font-size:12px}.right{margin-left:auto}footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 .notice{background:#fff8e8;border:1px solid #ead7a8;border-radius:10px;padding:11px;margin:10px 0;font-size:12px;color:#654f20}
 .login-wrap{max-width:430px;margin:35px auto}.login-wrap .panel{padding:20px}.status{padding:9px 12px;background:#eef5fb;border-radius:9px;margin:10px 0;font-size:12px}
@@ -36,7 +37,7 @@ label{font-size:13px;font-weight:650;color:#34465a}textarea{min-height:75px;resi
 
 .date-dashboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
 .date-tile{border:1px solid #e2e8f0;border-radius:14px;padding:14px;min-width:0;box-shadow:0 2px 8px #10243a0a}
-.date-tile.today{background:#e9f7ef;border-color:#b9e3c8}
+.date-tile.today{background:#fff1f0;border-color:#f4d4d1}
 .date-tile.tomorrow{background:#eef6ff;border-color:#d6e7fb}
 .date-tile.next{background:#eff8f1;border-color:#d8ebdc}
 .date-tile .date-label{font-size:12px;font-weight:700;color:#596779;margin-bottom:5px}
@@ -50,7 +51,7 @@ label{font-size:13px;font-weight:650;color:#34465a}textarea{min-height:75px;resi
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .calendar-weekday{text-align:center;font-size:12px;font-weight:800;color:#64748b;padding:7px 0}
 .calendar-day{min-height:66px;border:1px solid #e5eaf0;border-radius:9px;background:#f9fbfd;color:var(--ink);padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:13px}
-.calendar-day.muted-day{opacity:.35}.calendar-day.today-day{background:#dff5e6;border:2px solid #239653;color:#14532d;font-weight:800}.calendar-day.selected-day{background:#e8f2ff;border:2px solid #3978b9;color:#174d7b}.calendar-day.today-day.selected-day{background:#dff5e6;border:3px solid #168344;box-shadow:inset 0 0 0 2px #dbeafe}.calendar-day.has-cases:not(.today-day):not(.selected-day){background:#fff5e6}.calendar-day .day-count{font-size:10px;background:#cfe7ff;color:#174d7b;border-radius:20px;padding:1px 5px;font-weight:800}
+.calendar-day.muted-day{opacity:.35}.calendar-day.today-day{border:2px solid var(--gold)}.calendar-day.selected-day{background:#e8f2ff;border:2px solid #3978b9}.calendar-day.has-cases{background:#fff5e6}.calendar-day .day-count{font-size:10px;background:#cfe7ff;color:#174d7b;border-radius:20px;padding:1px 5px;font-weight:800}
 .calendar-results{margin-top:14px}.calendar-results h3{font-size:16px;margin:0 0 8px}
 @media(max-width:420px){.calendar-grid{gap:3px}.calendar-day{min-height:56px;font-size:12px}.calendar-weekday{font-size:10px}}
 
@@ -138,12 +139,6 @@ label{font-size:13px;font-weight:650;color:#34465a}textarea{min-height:75px;resi
  <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)"><div class="small muted" id="backupStatus"></div></div>
 </section>
 <section id="refs" class="hidden">
- <div class="panel" id="referenceSearchPanel">
-  <div class="top"><div class="section-title">📚 আইনি রেফারেন্স খুঁজুন</div><div class="actions"><button type="button" onclick="downloadReferencesPDF()">📄 PDF</button></div></div>
-  <input id="refSearch" placeholder="যেকোনো শব্দ লিখুন: Injunction, DLR, জমি, দখল, Order 39..." oninput="renderRefs()">
-  <div class="small muted">একাধিক শব্দ লিখলেও যেকোনো একটি শব্দের সঙ্গে মিল থাকলে ফলাফল দেখাবে। PDF বাটনে সংরক্ষিত রেফারেন্সগুলো প্রিন্ট বা PDF হিসেবে রাখা যাবে।</div>
-  <div id="refList"></div>
- </div>
  <div class="panel" id="referenceFormPanel">
   <div class="section-title">＋ নতুন আইনি / Case Reference সংরক্ষণ</div>
   <form id="referenceForm" onsubmit="saveReference(event)">
@@ -157,6 +152,12 @@ label{font-size:13px;font-weight:650;color:#34465a}textarea{min-height:75px;resi
    <div class="actions"><button type="submit" id="refSaveBtn">রেফারেন্স সংরক্ষণ করুন</button><button type="button" class="secondary" onclick="resetReferenceForm()">ফর্ম পরিষ্কার</button></div>
    <div class="small muted" id="referenceStatus"></div>
   </form>
+ </div>
+ <div class="panel" id="referenceSearchPanel">
+  <div class="top"><div class="section-title">📚 আইনি রেফারেন্স খুঁজুন</div><div class="actions"><button type="button" onclick="downloadReferencesPDF()">📄 PDF</button></div></div>
+  <input id="refSearch" placeholder="যেকোনো শব্দ লিখুন: Injunction, DLR, জমি, দখল, Order 39..." oninput="renderRefs()">
+  <div class="small muted">একাধিক শব্দ লিখলেও যেকোনো একটি শব্দের সঙ্গে মিল থাকলে ফলাফল দেখাবে। PDF বাটনে সংরক্ষিত রেফারেন্সগুলো প্রিন্ট বা PDF হিসেবে রাখা যাবে।</div>
+  <div id="refList"></div>
  </div>
 
 </section>
@@ -176,7 +177,6 @@ let currentUser=null, profile=null, cases=[], proposals=[], users=[], references
 let caseFilterMode='all';
 const todayISO=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected=todayISO();
-let calendarObservedToday=todayISO();
 const isoPhone=p=>{let n=String(p||'').replace(/\D/g,'');if(n.startsWith('880'))return n;if(n.startsWith('0'))return '88'+n;if(n.startsWith('1'))return '880'+n;return n};
 const emailForPhone=p=>isoPhone(p)+'@afdiary.app';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -227,12 +227,12 @@ function subscribeData(){if(unsubCases)unsubCases();if(unsubProposals)unsubPropo
  unsubProposals=pq.onSnapshot(s=>{proposals=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));
  if(isAdmin()){unsubUsers=db.collection('users').where('role','==','mohori').onSnapshot(s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));renderUsers();fillMohoriSelect()},e=>console.error(e));unsubReferences=db.collection('references').onSnapshot(s=>{references=s.docs.map(d=>({id:d.id,...d.data()}));references.sort((a,b)=>{let av=a.updatedAt?.toMillis?.()||a.createdAt?.toMillis?.()||0,bv=b.updatedAt?.toMillis?.()||b.createdAt?.toMillis?.()||0;return bv-av});renderRefs()},e=>{console.error(e);setMsg('referenceStatus','রেফারেন্স লোড হয়নি: '+e.message)});}
 }
-function show(p){const allowed=['home','cases','calendar','special','due','disposed','add','approvals','users','refs','settings'];if(!allowed.includes(p))p='home';if(['add','approvals','users','refs'].includes(p)&&!isAdmin()){alert('এই পেজটি দেখার অনুমতি শুধু Admin-এর আছে।');p='home'}document.querySelectorAll('#appView>section').forEach(s=>s.classList.add('hidden'));const target=$(p);if(!target){console.error('Page not found:',p);return}target.classList.remove('hidden');target.scrollIntoView({block:'start',behavior:'instant'});document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=({home:'ড্যাশবোর্ড',cases:'মামলা',calendar:'মামলার ক্যালেন্ডার',special:'Special Cases',due:'Due Cases',disposed:'নিষ্পত্তিকৃত মামলা',add:'মামলা যুক্ত / সম্পাদনা',approvals:'অনুমোদন',users:'মহুরি ব্যবস্থাপনা',refs:'আইনি রেফারেন্স',settings:'PIN ও Backup'})[p]||p;if(p==='cases'&&caseFilterMode==='all')$('casesHeading').textContent=isAdmin()?'সকল মামলা':'আমার বরাদ্দ মামলা';if(p==='add')$('formTitle').textContent=$('editId').value?'মামলার তথ্য সম্পাদনা':'নতুন মামলা যুক্ত করুন';if(p==='approvals')renderProposals();if(p==='refs')renderRefs();if(p==='home')renderAll();if(p==='calendar'){calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);calendarSelected=todayISO();calendarObservedToday=calendarSelected;renderCalendar()}}
+function show(p){const allowed=['home','cases','calendar','special','due','disposed','add','approvals','users','refs','settings'];if(!allowed.includes(p))p='home';if(['add','approvals','users','refs'].includes(p)&&!isAdmin()){alert('এই পেজটি দেখার অনুমতি শুধু Admin-এর আছে।');p='home'}document.querySelectorAll('#appView>section').forEach(s=>s.classList.add('hidden'));const target=$(p);if(!target){console.error('Page not found:',p);return}target.classList.remove('hidden');target.scrollIntoView({block:'start',behavior:'instant'});document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=({home:'ড্যাশবোর্ড',cases:'মামলা',calendar:'মামলার ক্যালেন্ডার',special:'Special Cases',due:'Due Cases',disposed:'নিষ্পত্তিকৃত মামলা',add:'মামলা যুক্ত / সম্পাদনা',approvals:'অনুমোদন',users:'মহুরি ব্যবস্থাপনা',refs:'আইনি রেফারেন্স',settings:'PIN ও Backup'})[p]||p;if(p==='cases'&&caseFilterMode==='all')$('casesHeading').textContent=isAdmin()?'সকল মামলা':'আমার বরাদ্দ মামলা';if(p==='add')$('formTitle').textContent=$('editId').value?'মামলার তথ্য সম্পাদনা':'নতুন মামলা যুক্ত করুন';if(p==='approvals')renderProposals();if(p==='refs')renderRefs();if(p==='home')renderAll();if(p==='calendar')renderCalendar()}
 function card(c){let cls=c.pending?'pending':due(c)?'overdue':'';let assignment=c.mohoriName?`<span class="tag">${esc(c.mohoriName)}</span>`:'';let actions='';
  if(isAdmin()){actions+=`<button class="secondary" onclick="editCase('${c.id}')">Edit / Update</button><button class="secondary" onclick="toggleSpecial('${c.id}')">${c.special?'Special বাদ দিন':'⭐ Special করুন'}</button>`;if(c.status!=='নিষ্পত্তিকৃত')actions+=`<button class="secondary" onclick="markDisposed('${c.id}')">✓ নিষ্পত্তি</button>`;else actions+=`<button onclick="restoreCase('${c.id}')">↶ Restore</button>`;actions+=`<button class="danger" onclick="deleteCase('${c.id}')">Delete</button>`}
  if(isMohori()&&c.status!=='নিষ্পত্তিকৃত')actions+=`<button class="secondary" onclick="proposeDate('${c.id}')">তারিখ পরিবর্তনের প্রস্তাব</button>`;
  let next=isMohori()?'পরবর্তী তারিখ: ':'পরবর্তী তারিখ: ';
- return `<article class="case ${cls}"><h3>${esc(c.plaintiff)} বনাম ${esc(c.defendant)}</h3><div class="small">${esc(c.number)} · ${esc(c.kind||'')}</div><div><span class="tag">${esc(c.court||'আদালত উল্লেখ নেই')}</span>${assignment}${c.special?'<span class="tag">⭐ Special</span>':''}${c.pending?'<span class="tag blue">Pending</span>':''}${due(c)?'<span class="tag red">Due</span>':''}${c.status==='নিষ্পত্তিকৃত'?'<span class="tag" style="background:#d9f2e2;color:#17643a">✓ নিষ্পত্তিকৃত</span>':''}</div><div class="small">${next}<b>${esc(c.nextDate||'নির্ধারিত নয়')}</b> · সর্বশেষ: <b>${esc(c.lastDate||'নেই')}</b></div>${isAdmin()?`<div class="small">ক্লায়েন্ট: <b>${esc(c.clientNumber||'নেই')}</b> · বকেয়া ফি: <b>${c.dueFees?Number(c.dueFees).toLocaleString('en-US')+' টাকা':'নেই'}</b></div>`:''}${c.notes?`<div class="small">${esc(c.notes)}</div>`:''}<div class="actions">${actions}</div></article>`}
+ return `<article class="case ${cls}"><h3>${esc(c.plaintiff)} বনাম ${esc(c.defendant)}</h3><div class="small">${esc(c.number)} · ${esc(c.kind||'')}</div><div><span class="tag">${esc(c.court||'আদালত উল্লেখ নেই')}</span>${assignment}${c.special?'<span class="tag">⭐ Special</span>':''}${c.pending?'<span class="tag blue">Pending</span>':''}${due(c)?'<span class="tag red">Due</span>':''}${c.status==='নিষ্পত্তিকৃত'?'<span class="tag" style="background:#d9f2e2;color:#17643a">✓ নিষ্পত্তিকৃত</span>':''}</div><div class="small">${next}<b>${esc(c.nextDate||'নির্ধারিত নয়')}</b> · সর্বশেষ: <b>${esc(c.lastDate||'নেই')}</b></div>${isAdmin()?`<div class="small">ক্লায়েন্ট: <b>${esc(c.clientNumber||'নেই')}</b> · বকেয়া ফি: <b>${c.dueFees?Number(c.dueFees).toLocaleString('en-US')+' টাকা':'নেই'}</b></div>`:''}${c.nextActivity?`<div class="small"><b>পরবর্তী কার্যক্রম:</b> ${esc(c.nextActivity)}</div>`:''}${c.notes?`<div class="small">${esc(c.notes)}</div>`:''}<div class="actions">${actions}</div></article>`}
 function metricCaseList(mode){
  let active=activeCases(),today=todayISO();
  if(mode==='active')return active;
@@ -282,24 +282,8 @@ function renderDateDashboard(){
  }else $('homeNextCases').innerHTML='<div class="empty">পরবর্তী ১০ দিনে কোনো মামলা নেই</div>';
 }
 
-function refreshCalendarDate(){
- let now=todayISO();
- if(now!==calendarObservedToday){
-  calendarObservedToday=now;
-  calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
-  calendarSelected=now;
-  if(!$('calendar').classList.contains('hidden'))renderCalendar();
-  if(!$('home').classList.contains('hidden'))renderDateDashboard();
- }
-}
-window.addEventListener('focus',refreshCalendarDate);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCalendarDate()});
-setInterval(refreshCalendarDate,60000);
 function shiftCalendar(delta){calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+delta,1);renderCalendar()}
 function selectCalendarDate(iso){calendarSelected=iso;renderCalendar()}
-window.openMetric=openMetric;
-window.shiftCalendar=shiftCalendar;
-window.selectCalendarDate=selectCalendarDate;
 function renderCalendar(){
  const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();
  $('calendarMonth').textContent=calendarMonth.toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
@@ -323,9 +307,14 @@ function renderCalendar(){
  $('calendarCaseList').innerHTML=list.length?list.map(card).join(''):'<div class="empty">এই তারিখে কোনো চলমান মামলা নির্ধারিত নেই।</div>';
 }
 
+function displayDateForInput(value){const iso=dateKey(value);if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return '';const [y,m,d]=iso.split('-');return `${Number(d)}/${m}/${y}`}
+function parseManualDate(value){const v=String(value||'').trim();if(!v)return '';let m=v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);if(m){const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);const dt=new Date(year,month-1,day);if(dt.getFullYear()!==year||dt.getMonth()!==month-1||dt.getDate()!==day)return null;return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;}m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m){const year=Number(m[1]),month=Number(m[2]),day=Number(m[3]);const dt=new Date(year,month-1,day);if(dt.getFullYear()!==year||dt.getMonth()!==month-1||dt.getDate()!==day)return null;return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;}return null}
+function dueCaseCard(c){const editor=isAdmin()?`<div class="due-editor"><div class="due-fields"><div><label for="dueDate-${c.id}">পরবর্তী তারিখ</label><input id="dueDate-${c.id}" type="text" inputmode="numeric" placeholder="যেমন 1/01/2027" value="${esc(displayDateForInput(c.nextDate))}"></div><div><label for="dueActivity-${c.id}">পরবর্তী তারিখের কার্যক্রম</label><input id="dueActivity-${c.id}" type="text" placeholder="যেমন: সাক্ষ্যগ্রহণ / জেরা / যুক্তিতর্ক" value="${esc(c.nextActivity||'')}"></div></div><button type="button" onclick="saveDueCaseUpdate('${c.id}')">পরিবর্তন সংরক্ষণ</button><span class="small muted" id="dueStatus-${c.id}" style="margin-left:8px"></span></div>`:'';return card(c)+editor}
+async function saveDueCaseUpdate(id){if(!isAdmin())return alert('শুধু Admin পরবর্তী তারিখ ও কার্যক্রম পরিবর্তন করতে পারবেন।');const c=cases.find(x=>x.id===id);if(!c)return;const raw=$(`dueDate-${id}`).value;const parsed=parseManualDate(raw);if(!parsed)return alert('তারিখ দিন/মাস/বছর ফরম্যাটে লিখুন, যেমন 1/01/2027।');const activity=$(`dueActivity-${id}`).value.trim();const btn=$(`dueStatus-${id}`);try{await db.collection('cases').doc(id).update({nextDate:parsed,nextActivity:activity,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});if(btn)btn.textContent='সংরক্ষিত হয়েছে';}catch(e){if(btn)btn.textContent='সংরক্ষণ হয়নি';alert('পরিবর্তন সংরক্ষণ হয়নি: '+e.message)}}
+
 function renderAll(){if(!currentUser)return;let active=activeCases(),over=active.filter(due),pending=proposals.filter(p=>p.status==='pending');let metrics=[['দেখার অনুমতি আছে',cases.length],['চলমান মামলা',active.length],['আজকের মামলা',active.filter(c=>dateKey(c.nextDate)===todayISO()).length],['Due Cases',over.length],['Pending Approval',pending.length],['Special Cases',cases.filter(c=>c.special).length],['নিষ্পত্তিকৃত',cases.filter(c=>c.status==='নিষ্পত্তিকৃত').length]];if(isAdmin())metrics.push(['মহুরি',users.length]);const metricModes=['all','active','today','due','pending','special','disposed'];
  if(isAdmin())metricModes.push('mohori');
- $('metrics').innerHTML=metrics.map((x,i)=>`<button type="button" class="metric-card" onclick="openMetric('${metricModes[i]}')" aria-label="${esc(x[0])} তালিকা দেখুন"><div class="metric">${x[1]}</div><div class="label">${esc(x[0])} · তালিকা দেখুন ›</div></button>`).join('');renderDateDashboard();if(!$('calendar').classList.contains('hidden'))renderCalendar();$('homeDue').innerHTML=over.length?over.map(card).join(''):'<div class="empty">কোনো Due মামলা নেই</div>';$('homePending').innerHTML=pending.length?pending.map(proposalCard).join(''):'<div class="empty">অনুমোদনের অপেক্ষায় কিছু নেই</div>';$('dueList').innerHTML=over.length?over.map(card).join(''):'<div class="empty">কোনো Due মামলা নেই</div>';$('specialList').innerHTML=cases.filter(c=>c.special).map(card).join('')||'<div class="empty">কোনো Special মামলা নেই</div>';$('disposedList').innerHTML=cases.filter(c=>c.status==='নিষ্পত্তিকৃত').map(card).join('')||'<div class="empty">নিষ্পত্তিকৃত মামলা নেই</div>';renderCases();renderRefs();renderProposals()}
+ $('metrics').innerHTML=metrics.map((x,i)=>`<button type="button" class="metric-card" onclick="openMetric('${metricModes[i]}')" aria-label="${esc(x[0])} তালিকা দেখুন"><div class="metric">${x[1]}</div><div class="label">${esc(x[0])} · তালিকা দেখুন ›</div></button>`).join('');renderDateDashboard();if(!$('calendar').classList.contains('hidden'))renderCalendar();$('homeDue').innerHTML=over.length?over.map(card).join(''):'<div class="empty">কোনো Due মামলা নেই</div>';$('homePending').innerHTML=pending.length?pending.map(proposalCard).join(''):'<div class="empty">অনুমোদনের অপেক্ষায় কিছু নেই</div>';$('dueList').innerHTML=over.length?over.map(dueCaseCard).join(''):'<div class="empty">কোনো Due মামলা নেই</div>';$('specialList').innerHTML=cases.filter(c=>c.special).map(card).join('')||'<div class="empty">কোনো Special মামলা নেই</div>';$('disposedList').innerHTML=cases.filter(c=>c.status==='নিষ্পত্তিকৃত').map(card).join('')||'<div class="empty">নিষ্পত্তিকৃত মামলা নেই</div>';renderCases();renderRefs();renderProposals()}
 async function saveCase(e){e.preventDefault();if(!isAdmin())return alert('শুধু Admin মামলা তৈরি বা সম্পাদনা করতে পারবেন।');let id=$('editId').value,old=cases.find(c=>c.id===id)||{},mId=$('mohoriSelect').value,m=users.find(u=>u.id===mId);let status=old.status==='নিষ্পত্তিকৃত'?'নিষ্পত্তিকৃত':$('status').value;let data={number:$('number').value.trim(),kind:$('kind').value,plaintiff:$('plaintiff').value.trim(),defendant:$('defendant').value.trim(),court:$('court').value.trim(),mohoriId:mId||'',mohoriName:m?.name||'',clientNumber:$('clientNumber').value.trim(),dueFees:$('dueFees').value,lastDate:old.status==='নিষ্পত্তিকৃত'?old.lastDate:$('lastDate').value,nextDate:old.status==='নিষ্পত্তিকৃত'?old.nextDate:$('nextDate').value,status,notes:$('notes').value.trim(),special:!!old.special,createdAt:old.createdAt||firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};if(status==='নিষ্পত্তিকৃত'&&old.status!=='নিষ্পত্তিকৃত')data.disposedDate=todayISO();if(status!=='নিষ্পত্তিকৃত')data.disposedDate='';try{if(id)await db.collection('cases').doc(id).update(data);else await db.collection('cases').add(data);resetForm();show('cases')}catch(err){alert('সংরক্ষণ হয়নি: '+err.message)}}
 function resetForm(){$('caseForm').reset();$('editId').value='';$('status').disabled=false;$('lastDate').disabled=false;$('nextDate').disabled=false}
 function editCase(id){if(!isAdmin())return;let c=cases.find(x=>x.id===id);if(!c)return;['number','kind','plaintiff','defendant','court','clientNumber','dueFees','lastDate','nextDate','status','notes'].forEach(k=>$(k).value=c[k]??'');$('mohoriSelect').value=c.mohoriId||'';$('editId').value=id;$('status').disabled=c.status==='নিষ্পত্তিকৃত';$('lastDate').disabled=c.status==='নিষ্পত্তিকৃত';$('nextDate').disabled=c.status==='নিষ্পত্তিকৃত';show('add')}
